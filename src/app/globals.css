@@ -1,0 +1,247 @@
+@import "tailwindcss";
+
+/*
+  Consensus — investor deck.
+
+  The house style is a typeset paper rendered on black: a mathematical serif for
+  anything argued, a monospace for anything measured, hairline rules instead of
+  boxes, and no hue anywhere. Emphasis is carried by weight, space and numbering
+  — never by colour — which is the same rule the product itself follows.
+*/
+
+@theme {
+  --color-bg: #000000;
+  --color-surface: #080808;
+  --color-surface-2: #0e0e0e;
+  --color-elevated: #141414;
+  --color-line: #1c1c1c;
+  --color-line-2: #2a2a2a;
+  --color-line-3: #3d3d3d;
+
+  --color-fg: #f2f2f2;
+  --color-muted: #9c9c9c;
+  --color-faint: #5c5c5c;
+  --color-ghost: #343434;
+
+  --font-serif: var(--font-stix), "Times New Roman", Times, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+
+  --radius-sm: 3px;
+  --radius: 5px;
+  --radius-lg: 8px;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--color-line);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Typographic atoms ─────────────────────────────────────────────────── */
+
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+  letter-spacing: -0.03em;
+}
+
+.smallcaps {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+.rule {
+  height: 1px;
+  background: var(--color-line);
+  border: 0;
+}
+
+/* The double rule that opens a chapter in a typeset book. */
+.rule-double {
+  border: 0;
+  border-top: 1px solid var(--color-line-2);
+  border-bottom: 1px solid var(--color-line);
+  height: 3px;
+}
+
+/* ── Motion ────────────────────────────────────────────────────────────── */
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal {
+  animation: reveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* An SVG path that writes itself on when its slide arrives. */
+.draw {
+  stroke-dasharray: var(--len, 2000);
+  stroke-dashoffset: var(--len, 2000);
+}
+
+.in-view .draw {
+  animation: draw 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.in-view .fade-seq > * {
+  animation: fade-in 0.6s ease-out both;
+}
+.in-view .fade-seq > *:nth-child(1) { animation-delay: 0.05s; }
+.in-view .fade-seq > *:nth-child(2) { animation-delay: 0.15s; }
+.in-view .fade-seq > *:nth-child(3) { animation-delay: 0.25s; }
+.in-view .fade-seq > *:nth-child(4) { animation-delay: 0.35s; }
+.in-view .fade-seq > *:nth-child(5) { animation-delay: 0.45s; }
+.in-view .fade-seq > *:nth-child(6) { animation-delay: 0.55s; }
+.in-view .fade-seq > *:nth-child(7) { animation-delay: 0.65s; }
+.in-view .fade-seq > *:nth-child(8) { animation-delay: 0.75s; }
+.in-view .fade-seq > *:nth-child(9) { animation-delay: 0.85s; }
+.in-view .fade-seq > *:nth-child(10) { animation-delay: 0.95s; }
+.in-view .fade-seq > *:nth-child(11) { animation-delay: 1.05s; }
+.in-view .fade-seq > *:nth-child(12) { animation-delay: 1.15s; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.live-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+@keyframes tape-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.tape-in { animation: tape-in 0.3s ease-out both; }
+
+@keyframes flash {
+  0% { background: rgba(242, 242, 242, 0.14); }
+  100% { background: transparent; }
+}
+.flash { animation: flash 0.8s ease-out; }
+
+@keyframes sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(242, 242, 242, 0.07),
+    transparent
+  );
+  animation: sweep 3.4s ease-in-out infinite;
+}
+
+/* ── Surfaces ──────────────────────────────────────────────────────────── */
+
+.dotgrid {
+  background-image: radial-gradient(var(--color-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.graphpaper {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ── Scrollbars ────────────────────────────────────────────────────────── */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+}
+*::-webkit-scrollbar { width: 7px; height: 7px; }
+*::-webkit-scrollbar-thumb { background: var(--color-line-2); border-radius: 4px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Print: one slide per page, no chrome ──────────────────────────────── */
+
+@media print {
+  html, body { background: #000; }
+  .no-print { display: none !important; }
+  section[data-slide] {
+    page-break-after: always;
+    min-height: auto;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+  .reveal, .draw, .fade-seq > * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .draw, .fade-seq > *, .live-dot, .tape-in, .flash, .sweep::after {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* A dot travelling a circular path — used by the flywheel figures. */
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+.orbit {
+  transform-box: fill-box;
+  animation: orbit 9s linear infinite;
+}
+
+/* A dash marching along a path — used for flows that are meant to read as
+   continuous rather than as a single event. */
+@keyframes march {
+  to { stroke-dashoffset: -100; }
+}
+.march { animation: march 3s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit, .march { animation: none !important; }
+}

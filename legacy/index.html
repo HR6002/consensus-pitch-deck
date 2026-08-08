@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Consensus — The Data Thesis</title>
+<style>
+  :root{
+    --bg:#000000;
+    --surface:#0a0a0a;
+    --surface-2:#101010;
+    --elevated:#161616;
+    --line:#1f1f1f;
+    --line-2:#2e2e2e;
+    --fg:#f5f5f5;
+    --muted:#a0a0a0;
+    --faint:#5c5c5c;
+    --ghost:#383838;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-0.011em;
+    scroll-snap-type:y mandatory;
+    overflow-y:scroll;
+    height:100vh;
+  }
+  .mono{
+    font-family:ui-monospace,"SF Mono","Menlo",monospace;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-0.02em;
+  }
+  .eyebrow{
+    font-size:0.7rem;
+    line-height:1;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--faint);
+    font-weight:600;
+  }
+  section.slide{
+    scroll-snap-align:start;
+    min-height:100vh;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    position:relative;
+    padding:64px 8vw 96px;
+    border-bottom:1px solid var(--line);
+  }
+  .slide-inner{
+    max-width:1040px;
+    margin:0 auto;
+    width:100%;
+  }
+  .chrome{
+    position:absolute;
+    left:0; right:0;
+    display:flex;
+    justify-content:space-between;
+    padding:0 8vw;
+    color:var(--faint);
+    font-size:0.7rem;
+  }
+  .chrome.top{ top:28px; }
+  .chrome.bottom{ bottom:28px; }
+  h1{
+    font-size:clamp(2.4rem,5vw,4.2rem);
+    line-height:1.04;
+    font-weight:650;
+    margin:0 0 20px;
+    letter-spacing:-0.02em;
+  }
+  h2{
+    font-size:clamp(1.7rem,3.4vw,2.6rem);
+    line-height:1.08;
+    font-weight:650;
+    margin:0 0 28px;
+    letter-spacing:-0.02em;
+  }
+  .kicker{
+    font-size:clamp(1.1rem,1.6vw,1.35rem);
+    color:var(--muted);
+    font-weight:400;
+    line-height:1.45;
+    max-width:720px;
+    margin:0 0 8px;
+  }
+  .lede{
+    font-size:clamp(1.05rem,1.5vw,1.25rem);
+    color:var(--muted);
+    line-height:1.5;
+    max-width:760px;
+  }
+  .rule{
+    height:1px;
+    background:var(--line);
+    margin:28px 0;
+    border:none;
+  }
+  ul.list, ol.list{ list-style:none; margin:0; padding:0; }
+  ul.list li, ol.list li{
+    padding:18px 0;
+    border-top:1px solid var(--line);
+    font-size:1.05rem;
+    color:var(--fg);
+    display:flex;
+    gap:18px;
+    align-items:baseline;
+  }
+  ul.list li:last-child, ol.list li:last-child{ border-bottom:1px solid var(--line); }
+  .num{
+    color:var(--faint);
+    font-size:0.85rem;
+    min-width:26px;
+  }
+  .li-body strong{ color:var(--fg); font-weight:600; }
+  .li-body span.sub{ display:block; color:var(--muted); font-size:0.92rem; margin-top:4px; font-weight:400; }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:24px 26px;
+  }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+
+  table.deck-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.95rem;
+  }
+  table.deck-table th, table.deck-table td{
+    border-bottom:1px solid var(--line);
+    padding:14px 12px;
+    text-align:left;
+  }
+  table.deck-table th{
+    color:var(--faint);
+    font-size:0.68rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    font-weight:600;
+  }
+  table.deck-table td{ color:var(--muted); }
+  table.deck-table td.hero{ color:var(--fg); font-weight:600; }
+  table.deck-table .yes{ color:var(--fg); }
+  table.deck-table .no{ color:var(--ghost); }
+  td.rowlabel{ color:var(--fg); font-weight:500; }
+
+  .flow{
+    display:flex;
+    align-items:stretch;
+    gap:0;
+    flex-wrap:wrap;
+  }
+  .flow-step{
+    flex:1 1 160px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    padding:20px 18px;
+    position:relative;
+    border-radius:8px;
+    margin:4px;
+  }
+  .flow-step .n{ color:var(--faint); font-size:0.75rem; margin-bottom:8px; }
+  .flow-step .t{ font-weight:600; font-size:0.98rem; margin-bottom:6px; }
+  .flow-step .d{ color:var(--muted); font-size:0.84rem; line-height:1.4; }
+  .flow-loop{
+    text-align:center;
+    color:var(--faint);
+    font-size:0.8rem;
+    padding-top:10px;
+    letter-spacing:0.04em;
+  }
+
+  .stack{ display:flex; flex-direction:column; gap:10px; }
+  .stack .row{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    gap:24px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    border-radius:8px;
+    padding:18px 20px;
+    align-items:start;
+  }
+  .stack .row .k{ font-weight:600; font-size:0.95rem; color:var(--fg); }
+  .stack .row .v{ color:var(--muted); font-size:0.92rem; line-height:1.5; }
+
+  .badge{
+    display:inline-block;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--faint);
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    padding:4px 10px;
+    margin-bottom:18px;
+  }
+  .bignum{
+    font-size:clamp(3.2rem,7vw,5.6rem);
+    font-weight:650;
+    letter-spacing:-0.03em;
+    line-height:1;
+  }
+  .layer-tag{
+    color:var(--faint);
+    font-size:0.72rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .title-slide{
+    justify-content:center;
+    align-items:flex-start;
+  }
+  .contrast{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    margin-top:8px;
+  }
+  .contrast .col{
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:22px 24px;
+    background:var(--surface);
+  }
+  .contrast .col.win{ border-color:var(--line-2); background:var(--surface-2); }
+  .contrast .col h3{ margin:0 0 12px; font-size:0.95rem; color:var(--faint); text-transform:uppercase; letter-spacing:0.08em; font-weight:600; }
+  .contrast .col p{ margin:0; color:var(--muted); font-size:0.95rem; line-height:1.5; }
+  .contrast .col.win p{ color:var(--fg); }
+
+  footer.end{
+    text-align:left;
+  }
+
+  @media print{
+    body{ height:auto; overflow:visible; scroll-snap-type:none; }
+    section.slide{ min-height:100vh; page-break-after:always; border-bottom:none; }
+    .navhint{ display:none; }
+  }
+
+  .navhint{
+    position:fixed;
+    right:22px;
+    bottom:22px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    z-index:20;
+    align-items:flex-end;
+  }
+  .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--ghost);
+    cursor:pointer;
+  }
+  .dot.active{ background:var(--fg); }
+</style>
+</head>
+<body>
+
+<!-- 01 : TITLE -->
+<section class="slide title-slide">
+  <div class="chrome top"><span>CONSENSUS</span><span>CONFIDENTIAL — INVESTOR DISCUSSION</span></div>
+  <div class="slide-inner">
+    <div class="badge">The Data Thesis</div>
+    <h1>The dataset only<br/>Consensus can generate.</h1>
+    <p class="kicker">A social prediction market that never pays anyone out — which is exactly
+    what makes it the first instrument that captures how real people, inside real
+    social graphs, update their beliefs about the future in real time.</p>
+  </div>
+  <div class="chrome bottom"><span>01 / 16</span><span>consensus.solar</span></div>
+</section>
+
+<!-- 02 : REFRAME -->
+<section class="slide">
+  <div class="chrome top"><span>THE REFRAME</span><span>02</span></div>
+  <div class="slide-inner">
+    <h2>This is not a trading platform.<br/>That's the point.</h2>
+    <div class="contrast">
+      <div class="col">
+        <h3>What it looks like</h3>
+        <p>Users stake Credits on outcomes. Charts, pools, positions, a feed —
+        the surface of an exchange.</p>
+      </div>
+      <div class="col win">
+        <h3>What it actually is</h3>
+        <p>Credits are bought and never sold. No withdrawal, no cash-out, no
+        order book, no market maker. Nothing to regulate, because there is no
+        financial instrument — only a record of what people believed, how
+        strongly, and whether they were right.</p>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:28px;">No payout rail means no rake on volume — and no reason to pitch this as
+    an exchange. The absence of a cash-out is what lets the product be social,
+    broad, and unrestricted in a way Polymarket, Kalshi, and every corporate
+    internal-market tool structurally cannot be at once.</p>
+  </div>
+  <div class="chrome bottom"><span>02 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 03 : THE LOOP -->
+<section class="slide">
+  <div class="chrome top"><span>THE LOOP</span><span>03</span></div>
+  <div class="slide-inner">
+    <h2>Every market is zero-sum.<br/>That's what keeps people buying in.</h2>
+    <p class="lede">Credits don't multiply inside a market — they redistribute. Stake the
+    same friend group against each other market after market, and credits stop
+    being evenly spread: some of the group end up holding most of the pool,
+    others end up near zero. That split is not a bug in the social design — it's
+    the engine that makes repeat purchases inevitable, since credits are bought
+    and never sold.</p>
+    <div class="flow" style="margin-top:8px;">
+      <div class="flow-step"><div class="n mono">1</div><div class="t">Friends stake against each other</div><div class="d">A closed pool, real social stakes — every market redistributes credits among the people who staked it.</div></div>
+      <div class="flow-step"><div class="n mono">2</div><div class="t">Some end up with none</div><div class="d">Zero credits, in a game your friends are still playing, isn't a stopping point — it's the moment you buy more.</div></div>
+      <div class="flow-step"><div class="n mono">3</div><div class="t">Some end up with most</div><div class="d">A leaderboard lead inside a real friend group is worth defending — and worth having more people around to beat.</div></div>
+      <div class="flow-step"><div class="n mono">4</div><div class="t">Both ends push the same way</div><div class="d">The credit-poor buy back in; the credit-rich recruit and provoke more play to keep their standing meaningful.</div></div>
+    </div>
+    <div class="flow-loop">↻ &nbsp; more buying, more recruiting, more markets — loops back into step 1</div>
+    <p class="lede" style="margin-top:20px;">This is not a side effect — it's the entire revenue model. There is no
+    trading fee and no rake, so every dollar in comes from someone re-buying in
+    or a new friend being persuaded to join. It's the same positive-feedback
+    loop that makes poker chips and gacha economies self-sustaining, except
+    every round of it also produces the resolved-market data the rest of this
+    deck is about.</p>
+  </div>
+  <div class="chrome bottom"><span>03 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 04 : PROBLEM -->
+<section class="slide">
+  <div class="chrome top"><span>THE PROBLEM</span><span>04</span></div>
+  <div class="slide-inner">
+    <h2>Nobody has a good instrument for<br/>what people actually believe.</h2>
+    <ol class="list">
+      <li>
+        <span class="num mono">01</span>
+        <div class="li-body"><strong>Surveys are static and unincentivized.</strong>
+        <span class="sub">One answer, no skin in the game, no update when new information lands.</span></div>
+      </li>
+      <li>
+        <span class="num mono">02</span>
+        <div class="li-body"><strong>Trading exchanges are narrow and anonymous.</strong>
+        <span class="sub">Polymarket and Kalshi price a handful of big questions well — sports,
+        politics — with users who optimize for anonymity, not for explaining their reasoning.</span></div>
+      </li>
+      <li>
+        <span class="num mono">03</span>
+        <div class="li-body"><strong>Forecasting communities are real but tiny.</strong>
+        <span class="sub">Metaculus has calibration and reasoning, but a small, self-selected
+        population with no real stakes and no consumer flywheel behind it.</span></div>
+      </li>
+      <li>
+        <span class="num mono">04</span>
+        <div class="li-body"><strong>Corporate prediction markets don't scale.</strong>
+        <span class="sub">Every internal tool starts from zero — no forecaster track record,
+        no population, no habit loop to import.</span></div>
+      </li>
+    </ol>
+  </div>
+  <div class="chrome bottom"><span>04 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 05 : THE INSIGHT -->
+<section class="slide">
+  <div class="chrome top"><span>THE INSIGHT</span><span>05</span></div>
+  <div class="slide-inner">
+    <h2>The app is the sensor.<br/>The dataset is the business.</h2>
+    <p class="lede">Consensus doesn't need to win on liquidity or price discovery for a handful
+    of big questions. It wins on <strong style="color:var(--fg)">breadth of question</strong> and
+    <strong style="color:var(--fg)">depth of social context</strong> — thousands of small, personal
+    markets, staked by real friend groups, resolved by the people who staked on
+    them. That's a structurally different corpus than any exchange or pollster
+    has ever produced.</p>
+  </div>
+  <div class="chrome bottom"><span>05 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 06 : WHAT DATA -->
+<section class="slide">
+  <div class="chrome top"><span>WHAT WE CAPTURE</span><span>06</span></div>
+  <div class="slide-inner">
+    <h2>Six data layers, live in the product today.</h2>
+    <div class="stack">
+      <div class="row">
+        <div class="k">Multi-outcome pools</div>
+        <div class="v">A live, continuously-updating implied-probability curve per outcome —
+        not a point-in-time answer, but the full time series of a crowd's belief as it moves.</div>
+      </div>
+      <div class="row">
+        <div class="k">Staked conviction</div>
+        <div class="v">Every position is sized. A 5-credit stake and a 500-credit stake on the
+        same outcome are different signals — conviction-weighted belief, not just direction.</div>
+      </div>
+      <div class="row">
+        <div class="k">Social graph</div>
+        <div class="v">Friends and follows attached to every stake — belief-diffusion data:
+        who influenced whom, and whether skilled forecasters have identifiable followers.</div>
+      </div>
+      <div class="row">
+        <div class="k">Private markets</div>
+        <div class="v">Team- and company-scoped markets that never leave an organization's
+        boundary — the seed of the enterprise product.</div>
+      </div>
+      <div class="row">
+        <div class="k">Creator-declared, crowd-audited resolution</div>
+        <div class="v">The creator declares an outcome from evidence; every staker gets a
+        24-hour window to contest it by majority vote. Every resolved market carries not just
+        an outcome, but a record of whether the crowd trusted it.</div>
+      </div>
+      <div class="row">
+        <div class="k">Reasoning layer</div>
+        <div class="v">Comments attached to positions — the "why" behind a stake, not just
+        the "what." Qualitative reasoning that anonymous order-book exchanges cannot capture.</div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome bottom"><span>06 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 07 : WHY UNIQUE -->
+<section class="slide">
+  <div class="chrome top"><span>WHY IT'S UNIQUE</span><span>07</span></div>
+  <div class="slide-inner">
+    <h2>Nobody else sits at this intersection.</h2>
+    <table class="deck-table">
+      <thead>
+        <tr>
+          <th>Signal</th>
+          <th>Consensus</th>
+          <th>Polymarket / Kalshi</th>
+          <th>Metaculus</th>
+          <th>Surveys</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="rowlabel">Real, sized stakes</td>
+          <td class="hero yes">Yes</td>
+          <td class="yes">Yes</td>
+          <td class="no">No</td>
+          <td class="no">No</td>
+        </tr>
+        <tr>
+          <td class="rowlabel">Question breadth (thousands, personal + public)</td>
+          <td class="hero yes">Yes</td>
+          <td class="no">Narrow</td>
+          <td class="no">Narrow</td>
+          <td class="yes">Yes</td>
+        </tr>
+        <tr>
+          <td class="rowlabel">Real social graph attached</td>
+          <td class="hero yes">Yes</td>
+          <td class="no">No</td>
+          <td class="no">No</td>
+          <td class="no">No</td>
+        </tr>
+        <tr>
+          <td class="rowlabel">Crowd-audited ground truth</td>
+          <td class="hero yes">Yes</td>
+          <td class="no">No</td>
+          <td class="no">Self-reported</td>
+          <td class="no">No</td>
+        </tr>
+        <tr>
+          <td class="rowlabel">Reasoning attached to position</td>
+          <td class="hero yes">Yes</td>
+          <td class="no">No</td>
+          <td class="yes">Yes</td>
+          <td class="no">No</td>
+        </tr>
+        <tr>
+          <td class="rowlabel">Private / enterprise layer</td>
+          <td class="hero yes">Yes</td>
+          <td class="no">No</td>
+          <td class="no">No</td>
+          <td class="no">No</td>
+        </tr>
+        <tr>
+          <td class="rowlabel">No cash-out / regulatory weight</td>
+          <td class="hero yes">Yes</td>
+          <td class="no">No</td>
+          <td class="yes">Yes</td>
+          <td class="yes">Yes</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="chrome bottom"><span>07 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 08 : FLYWHEEL -->
+<section class="slide">
+  <div class="chrome top"><span>THE FLYWHEEL</span><span>08</span></div>
+  <div class="slide-inner">
+    <h2>Volume compounds into a moat.</h2>
+    <div class="flow">
+      <div class="flow-step"><div class="n mono">1</div><div class="t">Social markets drive habitual use</div><div class="d">Personal, fun, inside real friend groups — not professional forecasting.</div></div>
+      <div class="flow-step"><div class="n mono">2</div><div class="t">Breadth beats depth</div><div class="d">Thousands of small markets produce a high-frequency belief dataset no big-question exchange can match.</div></div>
+      <div class="flow-step"><div class="n mono">3</div><div class="t">Resolution creates ground truth</div><div class="d">Contest-verified outcomes let Consensus score real forecasting skill, per user and per topic.</div></div>
+      <div class="flow-step"><div class="n mono">4</div><div class="t">Calibration sells the enterprise product</div><div class="d">A private market arrives pre-weighted by real track records — no company can bootstrap that on day one.</div></div>
+      <div class="flow-step"><div class="n mono">5</div><div class="t">Enterprise data feeds back in</div><div class="d">Higher-stakes private data sharpens calibration scoring, which drives more consumer engagement.</div></div>
+    </div>
+    <div class="flow-loop">↻ &nbsp; loops back into step 1</div>
+  </div>
+  <div class="chrome bottom"><span>08 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 09 : THREE LAYERS -->
+<section class="slide">
+  <div class="chrome top"><span>THE BUSINESS</span><span>09</span></div>
+  <div class="slide-inner">
+    <h2>Three monetizable layers.</h2>
+    <div class="grid3">
+      <div class="card">
+        <div class="layer-tag">Layer 1</div>
+        <div class="bignum">01</div>
+        <div style="font-weight:600;margin:10px 0 8px;">Consumer engagement</div>
+        <p class="li-body sub" style="color:var(--muted);font-size:0.92rem;line-height:1.5;">Free, social, habit-forming. Not the revenue line — the data-generation engine.</p>
+      </div>
+      <div class="card">
+        <div class="layer-tag">Layer 2</div>
+        <div class="bignum">02</div>
+        <div style="font-weight:600;margin:10px 0 8px;">Enterprise decision markets</div>
+        <p class="li-body sub" style="color:var(--muted);font-size:0.92rem;line-height:1.5;">Private markets, seats, dashboards — the first paid tier, sold on pre-existing calibration.</p>
+      </div>
+      <div class="card">
+        <div class="layer-tag">Layer 3</div>
+        <div class="bignum">03</div>
+        <div style="font-weight:600;margin:10px 0 8px;">Data &amp; insights licensing</div>
+        <p class="li-body sub" style="color:var(--muted);font-size:0.92rem;line-height:1.5;">Aggregated indices and calibration-weighted signal, licensed to research, media, and funds.</p>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:24px;">Sequenced deliberately: Layer 3 is worthless without Layer 1's volume;
+    Layer 2 is the fastest real revenue while Layer 1 compounds underneath it.</p>
+  </div>
+  <div class="chrome bottom"><span>09 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 10 : LAYER 2 DEEP DIVE -->
+<section class="slide">
+  <div class="chrome top"><span>LAYER 2 — THE WEDGE</span><span>10</span></div>
+  <div class="slide-inner">
+    <h2>"Will Product C's launch succeed?"</h2>
+    <p class="lede">Instead of a survey that gets one static answer with no incentive to be
+    right, a company spins up a private Consensus market. Employees stake internal
+    credits; a live probability shows on an exec's dashboard, moving the way a
+    stock chart does — with the comment thread attached explaining why it moved.</p>
+    <hr class="rule" />
+    <p class="lede"><strong style="color:var(--fg)">The wedge:</strong> the market arrives already weighted by
+    calibration scores Consensus has on those employees from the public product —
+    something no internal tool can have on day one. That's what makes this a
+    defensible product, not a commodity polling feature.</p>
+  </div>
+  <div class="chrome bottom"><span>10 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 11 : LAYER 3 DEEP DIVE -->
+<section class="slide">
+  <div class="chrome top"><span>LAYER 3 — THE LONG GAME</span><span>11</span></div>
+  <div class="slide-inner">
+    <h2>Not sentiment. Calibrated probability.</h2>
+    <p class="lede">Social platforms already sell sentiment. Consensus sells something
+    social platforms can't: probability, tied to real resolved outcomes, weighted
+    by who has actually been right before — at a scale and diversity no pollster,
+    exchange, or survey company has.</p>
+    <p class="lede" style="margin-top:16px;">This is the hardest layer to replicate. It requires years of resolved,
+    contest-verified markets before calibration weighting means anything — a
+    competitor starting today is years behind on the one ingredient that makes
+    the data valuable instead of just noisy: a proven forecaster population.</p>
+  </div>
+  <div class="chrome bottom"><span>11 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 12 : VISION TIMELINE -->
+<section class="slide">
+  <div class="chrome top"><span>THE VISION</span><span>12</span></div>
+  <div class="slide-inner">
+    <h2>What this becomes.</h2>
+    <div class="stack">
+      <div class="row">
+        <div class="k">Near term — 1–2 years</div>
+        <div class="v">A genuinely fun social product with a loyal, growing user base and
+        the beginnings of a resolved-market corpus large enough to score calibration credibly.</div>
+      </div>
+      <div class="row">
+        <div class="k">Mid term — 3–5 years</div>
+        <div class="v">The default way a team asks "what does our crowd actually think will
+        happen." Private markets as a category — owned by Consensus because it's the
+        only vendor that arrives with a pre-calibrated forecaster population.</div>
+      </div>
+      <div class="row">
+        <div class="k">Long term — 5–10 years</div>
+        <div class="v">A live, continuously-updating index of human judgment — what Nielsen,
+        a credit bureau, and a prediction market would produce together. Recurring
+        licensing revenue from a dataset that can't be scraped after the fact, because
+        it only exists because Consensus generated it in real time.</div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome bottom"><span>12 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 13 : MOAT -->
+<section class="slide">
+  <div class="chrome top"><span>DEFENSIBILITY</span><span>13</span></div>
+  <div class="slide-inner">
+    <h2>Why this compounds instead of copies.</h2>
+    <ul class="list">
+      <li><span class="num mono">→</span><div class="li-body"><strong>Time-series is proprietary.</strong><span class="sub">Years of resolved markets can't be scraped after the fact — they only exist because we generated them.</span></div></li>
+      <li><span class="num mono">→</span><div class="li-body"><strong>Reputation creates switching cost.</strong><span class="sub">A calibration score is worthless the day you leave the population that built it.</span></div></li>
+      <li><span class="num mono">→</span><div class="li-body"><strong>No payout rail, no regulatory ceiling.</strong><span class="sub">Free to operate broadly where cash-settled exchanges legally cannot.</span></div></li>
+      <li><span class="num mono">→</span><div class="li-body"><strong>Enterprise stickiness beyond a trading app.</strong><span class="sub">Decision workflows, not speculation, keep companies renewing.</span></div></li>
+    </ul>
+  </div>
+  <div class="chrome bottom"><span>13 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 14 : RISKS -->
+<section class="slide">
+  <div class="chrome top"><span>THE HONEST SECTION</span><span>14</span></div>
+  <div class="slide-inner">
+    <h2>What we'd ask, if we were you.</h2>
+    <ol class="list">
+      <li><span class="num mono">01</span><div class="li-body"><strong>If nothing cashes out, do stakes feel real?</strong><span class="sub">Credits need scarcity and status value — leaderboards, reputation, non-cash perks — or conviction-weighting is meaningless.</span></div></li>
+      <li><span class="num mono">02</span><div class="li-body"><strong>Can calibration scores be gamed?</strong><span class="sub">Once a track record is worth something, people try. The contest mechanism — majority-vote overturn — is already the first line of defense.</span></div></li>
+      <li><span class="num mono">03</span><div class="li-body"><strong>Is private data actually private?</strong><span class="sub">Layer 3 only works long-term if that trust is real, not a policy slide — this has to be a product principle from day one.</span></div></li>
+      <li><span class="num mono">04</span><div class="li-body"><strong>Does AI resolve markets?</strong><span class="sub">No — and that's the right answer. Resolution is human-declared and crowd-audited; that audit trail is itself part of the dataset.</span></div></li>
+    </ol>
+  </div>
+  <div class="chrome bottom"><span>14 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 15 : THE ASK -->
+<section class="slide">
+  <div class="chrome top"><span>THE ASK</span><span>15</span></div>
+  <div class="slide-inner">
+    <h2>Sequenced, not simultaneous.</h2>
+    <div class="stack">
+      <div class="row"><div class="k">1. Consumer growth &amp; retention</div><div class="v">The only way resolved-market volume gets large enough for calibration data to become real.</div></div>
+      <div class="row"><div class="k">2. Enterprise private markets</div><div class="v">Sold on the calibration-weighting wedge, not as a generic internal-polling tool — the fastest real revenue.</div></div>
+      <div class="row"><div class="k">3. Data &amp; insights pipeline</div><div class="v">Turns years of resolved markets into a licensable, recurring-revenue asset — the long-term prize.</div></div>
+    </div>
+  </div>
+  <div class="chrome bottom"><span>15 / 16</span><span>The Data Thesis</span></div>
+</section>
+
+<!-- 16 : CLOSE -->
+<section class="slide title-slide">
+  <div class="chrome top"><span>CONSENSUS</span><span>16</span></div>
+  <div class="slide-inner">
+    <h1>The sensor is built.<br/>The dataset compounds from here.</h1>
+    <p class="kicker">Every market resolved today is a data point no competitor can go back
+    and generate later.</p>
+  </div>
+  <div class="chrome bottom"><span>16 / 16</span><span>consensus.solar</span></div>
+</section>
+
+<div class="navhint" aria-hidden="true"></div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('section.slide'));
+  const nav = document.querySelector('.navhint');
+  slides.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => s.scrollIntoView({behavior:'smooth'}));
+    nav.appendChild(d);
+  });
+  const dots = Array.from(nav.children);
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      const idx = slides.indexOf(e.target);
+      if (e.isIntersecting) {
+        dots.forEach(d => d.classList.remove('active'));
+        dots[idx]?.classList.add('active');
+      }
+    });
+  }, {threshold:0.6});
+  slides.forEach(s => io.observe(s));
+
+  document.addEventListener('keydown', (e) => {
+    const activeIdx = dots.findIndex(d => d.classList.contains('active'));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      slides[Math.min(activeIdx + 1, slides.length - 1)].scrollIntoView({behavior:'smooth'});
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      slides[Math.max(activeIdx - 1, 0)].scrollIntoView({behavior:'smooth'});
+    }
+  });
+</script>
+</body>
+</html>
