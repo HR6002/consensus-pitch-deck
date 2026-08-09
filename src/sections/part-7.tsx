@@ -293,8 +293,8 @@ function Close() {
 
 /**
  * Ownership, stated once and on the last page an investor reads. The sensor and
- * the instrument built over it are deliberately two companies, and that is a
- * structural point rather than a legal footnote — so it is set as one.
+ * the instrument built over it are deliberately two companies, which is a
+ * structural point rather than a legal footnote, so it is set as one.
  */
 function Ownership() {
   return (
@@ -304,9 +304,9 @@ function Ownership() {
         Consensus is a wholly owned subsidiary of{" "}
         <Em>CN Solar Labs</Em>, a founder-controlled technology group building
         across data, infrastructure, distribution and capital. Consensus Data
-        Terminal — the enterprise instrument read over this corpus — is a
-        separate company inside the same group, held under the same roof and the
-        same cap table.
+        Terminal is a separate company inside the same group: the enterprise
+        instrument read over this corpus, held under the same roof and the same
+        cap table.
       </p>
       <a
         href="https://cnsolarlabs.com"
