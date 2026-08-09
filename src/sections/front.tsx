@@ -33,6 +33,9 @@ function Cover() {
             strongly, in whose company, for what stated reason, and{" "}
             <Em>whether they turned out to be right</Em>.
           </Lede>
+          <p className="smallcaps mt-8">
+            A CN Solar Labs company &nbsp;·&nbsp; cnsolarlabs.com
+          </p>
         </div>
 
         <div className="fade-seq grid gap-7">
