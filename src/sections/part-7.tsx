@@ -279,6 +279,7 @@ function Close() {
               { k: "Contact", v: "hysam@consensus.solar" },
             ]}
           />
+          <Ownership />
           <p className="font-serif text-[0.8rem] leading-[1.6] text-faint">
             Confidential. Financial figures in Parts V and VI are illustrative
             models with stated assumptions, not forecasts, and are driveable in
@@ -287,5 +288,33 @@ function Close() {
         </div>
       </div>
     </Slide>
+  );
+}
+
+/**
+ * Ownership, stated once and on the last page an investor reads. The sensor and
+ * the instrument built over it are deliberately two companies, and that is a
+ * structural point rather than a legal footnote — so it is set as one.
+ */
+function Ownership() {
+  return (
+    <aside className="border-t border-line-2 pt-5">
+      <p className="smallcaps mb-3">Ownership</p>
+      <p className="font-serif text-[0.86rem] leading-[1.64] text-muted">
+        Consensus is a wholly owned subsidiary of{" "}
+        <Em>CN Solar Labs</Em>, a founder-controlled technology group building
+        across data, infrastructure, distribution and capital. Consensus Data
+        Terminal — the enterprise instrument read over this corpus — is a
+        separate company inside the same group, held under the same roof and the
+        same cap table.
+      </p>
+      <a
+        href="https://cnsolarlabs.com"
+        rel="noreferrer"
+        className="smallcaps mt-4 inline-block transition-colors hover:text-fg"
+      >
+        cnsolarlabs.com &rarr;
+      </a>
+    </aside>
   );
 }
